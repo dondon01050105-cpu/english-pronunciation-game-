@@ -1,0 +1,10 @@
+{
+  "name": "英文發音闖關遊戲",
+  "short_name": "英文發音遊戲",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "description": "初級英文單字、音標與發音闖關遊戲",
+  "orientation": "portrait"
+}

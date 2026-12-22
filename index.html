@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英文發音闖關｜初級單字遊戲</title>
+<style>
+:root{--bg:#101827;--panel:#1b2940;--card:#243651;--mint:#63e6be;--blue:#72a7ff;--text:#f3f7ff;--muted:#a9bad1;--pink:#ff8eb3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#203452,#101827 60%);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--text);min-height:100vh;padding:18px}
+.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:1.2rem;font-weight:800}.pill{background:#263b58;padding:8px 13px;border-radius:99px;color:var(--mint);font-weight:700}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:22px 0 8px}.sub{color:var(--muted);margin-bottom:20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat,.panel{background:var(--panel);border:1px solid #30445f;border-radius:18px;padding:15px}.stat span{display:block;color:var(--muted);font-size:.85rem}.stat strong{font-size:1.35rem}
+.panel{padding:clamp(16px,4vw,26px)}.mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.mode button{flex:1;min-width:130px}.wordbox{text-align:center;background:linear-gradient(135deg,#243d5b,#1d2d45);border-radius:18px;padding:24px 12px;margin:12px 0 18px}.emoji{font-size:2.5rem}.word{font-size:clamp(2.3rem,9vw,3.5rem);font-weight:900;letter-spacing:1px}.ipa{font-size:1.25rem;color:var(--mint);margin:5px}.meaning{font-size:1.1rem;color:var(--muted)}button{border:0;border-radius:13px;padding:13px 15px;font-size:1rem;font-weight:750;cursor:pointer;background:#334b6b;color:white;transition:.15s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button.primary{background:var(--mint);color:#102032}button.secondary{background:#3a5d8b}button:disabled{opacity:.5;cursor:not-allowed}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.choice{min-height:58px;background:#263a55;border:1px solid #405775}.choice.correct{background:#145c4b;border-color:var(--mint)}.choice.wrong{background:#6b2b42;border-color:var(--pink)}.feedback{min-height:30px;text-align:center;font-weight:700;margin:12px 0}.controls{display:flex;gap:10px;flex-wrap:wrap}.controls button{flex:1}.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:18px 0}.progress{height:8px;background:#30445f;border-radius:9px;overflow:hidden;margin:15px 0}.bar{height:100%;background:var(--mint);width:0%;transition:.3s}
+@media(max-width:480px){body{padding:12px}.choices{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.controls button{min-width:40%}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">🔤 英文發音闖關</div><div class="pill">初級 A1 · 聽說讀</div></div>
+ <h1>聽發音，學單字！</h1><div class="sub">聽英文、認音標、選中文意思，輕鬆累積單字。</div>
+ <div class="stats"><div class="stat"><span>⭐ 得分</span><strong id="score">0</strong></div><div class="stat"><span>🎯 答對</span><strong id="right">0</strong></div><div class="stat"><span>📚 題目</span><strong id="count">1 / 10</strong></div></div>
+ <div class="panel">
+  <div class="mode"><button class="primary" id="meaningMode" onclick="setMode('meaning')">單字 → 中文</button><button id="listenMode" onclick="setMode('listen')">聽發音 → 找單字</button></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="wordbox"><div class="emoji" id="emoji">🍎</div><div class="word" id="word">apple</div><div class="ipa" id="ipa">/ˈæp.əl/</div><div class="meaning" id="meaning">蘋果</div></div>
+  <div style="text-align:center;margin-bottom:14px"><button class="secondary" onclick="speakCurrent()">🔊 聽英文發音</button> <button onclick="showHint()">💡 顯示提示</button></div>
+  <div id="question" style="font-weight:800;text-align:center;font-size:1.1rem">請選出正確的中文意思：</div>
+  <div class="choices" id="choices"></div><div class="feedback" id="feedback">選一個答案開始吧！</div>
+  <div class="controls"><button onclick="repeatQuestion()">🔁 再聽一次</button><button class="primary" id="next" onclick="nextQuestion()" disabled>下一題 ➜</button></div>
+ </div>
+ <div class="foot">發音使用裝置內建英文語音功能；若沒有聲音，請確認手機瀏覽器支援語音合成。</div>
+</div>
+<script>
+const bank=[
+ {w:"apple",ipa:"/ˈæp.əl/",zh:"蘋果",e:"🍎"},{w:"book",ipa:"/bʊk/",zh:"書",e:"📘"},{w:"cat",ipa:"/kæt/",zh:"貓",e:"🐱"},{w:"dog",ipa:"/dɔːɡ/",zh:"狗",e:"🐶"},{w:"water",ipa:"/ˈwɔː.tər/",zh:"水",e:"💧"},
+ {w:"school",ipa:"/skuːl/",zh:"學校",e:"🏫"},{w:"friend",ipa:"/frend/",zh:"朋友",e:"🧑‍🤝‍🧑"},{w:"happy",ipa:"/ˈhæp.i/",zh:"開心的",e:"😊"},{w:"hello",ipa:"/həˈloʊ/",zh:"你好",e:"👋"},{w:"family",ipa:"/ˈfæm.əl.i/",zh:"家庭",e:"👨‍👩‍👧"},
+ {w:"milk",ipa:"/mɪlk/",zh:"牛奶",e:"🥛"},{w:"sun",ipa:"/sʌn/",zh:"太陽",e:"☀️"},{w:"star",ipa:"/stɑːr/",zh:"星星",e:"⭐"},{w:"chair",ipa:"/tʃer/",zh:"椅子",e:"🪑"},{w:"bird",ipa:"/bɝːd/",zh:"鳥",e:"🐦"},{w:"red",ipa:"/red/",zh:"紅色",e:"🔴"},{w:"big",ipa:"/bɪɡ/",zh:"大的",e:"🐘"},{w:"small",ipa:"/smɔːl/",zh:"小的",e:"🐭"},{w:"eat",ipa:"/iːt/",zh:"吃",e:"🍽️"},{w:"play",ipa:"/pleɪ/",zh:"玩",e:"⚽"}
+];
+let deck=[],idx=0,score=0,right=0,mode="meaning",answered=false,currentOptions=[];
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(){deck=shuffle(bank).slice(0,10);idx=0;score=0;right=0;show();updateStats()}
+function setMode(m){mode=m;document.getElementById("meaningMode").className=m==="meaning"?"primary":"";document.getElementById("listenMode").className=m==="listen"?"primary":"";show()}
+function show(){answered=false;let x=deck[idx];document.getElementById("emoji").textContent=x.e;document.getElementById("word").textContent=x.w;document.getElementById("ipa").textContent=x.ipa;document.getElementById("meaning").textContent=mode==="meaning"?x.zh:"先聽發音，再選出英文單字";document.getElementById("question").textContent=mode==="meaning"?"請選出正確的中文意思：":"請選出你聽到的英文單字：";document.getElementById("feedback").textContent="選一個答案開始吧！";document.getElementById("next").disabled=true;
+let options=shuffle([x,...shuffle(bank.filter(y=>y.w!==x.w)).slice(0,3)]);currentOptions=options;let box=document.getElementById("choices");box.innerHTML="";options.forEach(o=>{let b=document.createElement("button");b.className="choice";b.textContent=mode==="meaning"?o.zh:o.w;b.onclick=()=>answer(o,b);box.appendChild(b)});if(mode==="listen"){document.getElementById("word").textContent="🔊 聽一聽";document.getElementById("ipa").textContent="按下「聽英文發音」";document.getElementById("meaning").textContent="選出聽到的英文單字";}}
+function answer(o,b){if(answered)return;answered=true;let x=deck[idx],ok=o.w===x.w;document.querySelectorAll(".choice").forEach(btn=>{if(btn.textContent===(mode==="meaning"?x.zh:x.w))btn.classList.add("correct")});if(ok){score+=10;right++;document.getElementById("feedback").textContent="🎉 答對了！太棒了！";}else{b.classList.add("wrong");document.getElementById("feedback").textContent="再記一下："+x.w+" "+x.ipa+"＝"+x.zh;}document.getElementById("next").disabled=false;updateStats()}
+function speakCurrent(){let x=deck[idx];if(!("speechSynthesis"in window)){alert("你的瀏覽器不支援語音發音");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(x.w);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u)}
+function repeatQuestion(){speakCurrent()}
+function showHint(){let x=deck[idx];document.getElementById("feedback").textContent="提示：音標 "+x.ipa+" · 中文 "+x.zh}
+function nextQuestion(){if(idx<9){idx++;show();updateStats()}else{document.getElementById("word").textContent="完成！";document.getElementById("ipa").textContent="🏆";document.getElementById("meaning").textContent=`你答對 ${right} / 10 題，獲得 ${score} 分！`;document.getElementById("emoji").textContent="🎉";document.getElementById("question").textContent="恭喜完成本輪！";document.getElementById("choices").innerHTML='<button class="primary" onclick="start()">再玩一輪</button>';document.getElementById("feedback").textContent="每天練習，發音和單字都會越來越熟！";document.getElementById("next").disabled=true;document.getElementById("bar").style.width="100%"}}
+function updateStats(){document.getElementById("score").textContent=score;document.getElementById("right").textContent=right;document.getElementById("count").textContent=(idx+1)+" / 10";document.getElementById("bar").style.width=(idx*10)+"%"}
+start();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+}
+</script>
+</body></html>
